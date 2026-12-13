@@ -4,34 +4,41 @@ Aplicación web para resolver ejercicios de ingeniería económica. Permite
 ingresar flujos de caja manualmente o extraerlos de un enunciado con ayuda de
 Groq. Groq organiza los datos; los cálculos de VAN y TIR se realizan en Python.
 
-# Diagrama del proyecto
+## Estructura del proyecto
 
-Directory structure:
-└── tir-sistemaseconomicos/
-    ├── README.md
-    ├── app.py
-    ├── groq_service.py
-    ├── Procfile
-    ├── render.yaml
-    ├── requirements.txt
-    ├── solver.py
-    ├── vercel.json
-    ├── .env.example
-    ├── .python-version
-    ├── api/
-    │   └── index.py
-    ├── static/
-    │   ├── css/
-    │   │   └── style.css
-    │   ├── img/
-    │   │   └── hero-cashflows.webp
-    │   └── js/
-    │       └── app.js
-    ├── templates/
-    │   └── index.html
-    └── tests/
-        ├── test_app.py
-        └── test_groq_service.py
+```text
+tir_calculator/
+├── .vscode/
+│   └── settings.json
+├── api/
+│   └── index.py
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── img/
+│   │   ├── favicon.svg
+│   │   ├── hero-cashflows.webp
+│   │   ├── icons.svg
+│   │   └── tir-logo.svg
+│   └── js/
+│       └── app.js
+├── templates/
+│   └── index.html
+├── tests/
+│   ├── test_app.py
+│   └── test_groq_service.py
+├── .env.example
+├── .gitignore
+├── .python-version
+├── app.py
+├── groq_service.py
+├── Procfile
+├── README.md
+├── render.yaml
+├── requirements.txt
+├── solver.py
+└── vercel.json
+```
 
 ## Funcionalidades
 
