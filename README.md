@@ -1,77 +1,90 @@
-# TIR+ — Calculadora de Tasa Interna de Retorno
+# TIR+ — Calculadora de VAN y TIR
 
-Aplicación académica para resolver ejercicios de VAN y TIR. Permite ingresar
-los flujos manualmente o pedir a Groq que los extraiga de un enunciado escrito
-y/o una imagen. Groq solo organiza los datos: el cálculo final de VAN, TIR y la
-comparación incremental siempre se realiza con Python.
+Aplicación web para resolver ejercicios de ingeniería económica. Permite
+ingresar flujos de caja manualmente o extraerlos de un enunciado con ayuda de
+Groq. Groq organiza los datos; los cálculos de VAN y TIR se realizan en Python.
+
+# Diagrama del proyecto
+
+Directory structure:
+└── tir-sistemaseconomicos/
+    ├── README.md
+    ├── app.py
+    ├── groq_service.py
+    ├── Procfile
+    ├── render.yaml
+    ├── requirements.txt
+    ├── solver.py
+    ├── vercel.json
+    ├── .env.example
+    ├── .python-version
+    ├── api/
+    │   └── index.py
+    ├── static/
+    │   ├── css/
+    │   │   └── style.css
+    │   ├── img/
+    │   │   └── hero-cashflows.webp
+    │   └── js/
+    │       └── app.js
+    ├── templates/
+    │   └── index.html
+    └── tests/
+        ├── test_app.py
+        └── test_groq_service.py
 
 ## Funcionalidades
 
-- TIR de un proyecto, incluyendo la búsqueda de raíces reales múltiples.
-- Desarrollo de la ecuación del VAN y pasos de resolución.
-- Cálculo del VAN a una TMAR opcional y evaluación de conveniencia.
-- Comparación incremental de dos o más alternativas con una TMAR.
-- Gráficos de los flujos y de la curva VAN/tasa.
-- Análisis avanzado de texto e imágenes con Groq, con revisión y edición de
-  los flujos antes de resolver.
-- Guía paso a paso para ingresar inversiones, ingresos, costos, salvamento,
-  periodos y TMAR.
-- Preferencia de tema claro, oscuro o según el sistema.
-- Iconos SVG para navegación, herramientas y selección del tema, con favicon y
-  logo de TIR+ propios.
-- Banner WebP en la portada que ilustra la inversión inicial y los flujos futuros.
-- Periodos y alternativas añadibles desde la interfaz, sin un máximo fijo de proyectos.
-- Asistentes para registrar una inversión, repetir ingresos/costos en un rango de periodos
-  y sumar un valor de salvamento o venta al periodo final, además de generar flujos con un
-  gradiente aritmético opcional.
-- Gráficos dibujados en el navegador, sin CDN ni conexión a internet durante el uso.
+- Cálculo de la TIR de un proyecto, incluidas las raíces reales múltiples.
+- Cálculo del VAN a una TMAR y explicación de los pasos.
+- Análisis incremental para comparar alternativas con una TMAR.
+- Gráficos de flujos de caja y de la curva VAN/tasa.
+- Asistentes para registrar inversiones, flujos repetidos, gradientes
+  aritméticos y valores de salvamento.
+- Análisis opcional de texto e imágenes con Groq. Los flujos extraídos se
+  pueden revisar y editar antes de resolver el ejercicio.
+- Periodos en años o meses, interfaz con temas claro, oscuro y del sistema.
 
-El periodo 0 suele ser una inversión negativa. Los ingresos se ingresan positivos
-y los costos negativos. El asistente de flujos repetidos puede reemplazar el flujo
-de un rango o sumarse a los valores existentes cuando coinciden varios conceptos
-en un periodo. El asistente de salvamento suma al último periodo el monto ingresado
-o, alternativamente, calcula el salvamento como porcentaje de la inversión inicial.
-Completa solo una de esas dos opciones.
-La tabla siempre muestra el flujo final que usará el motor. También se puede editar
-cualquier celda directamente. Las tasas se interpretan en la unidad de los periodos
-(por ejemplo, periodos mensuales producen una TIR mensual).
-El asistente de gradiente aritmético es opcional: genera los flujos desde el periodo 1
-con la fórmula `A + (t - 1) × G` hasta el periodo indicado. `A` es el flujo del primer
-periodo y `G` el cambio fijo por periodo; un valor negativo representa una disminución.
-La unidad de los periodos debe coincidir con la del gradiente. El salvamento se aplica
-por separado al último periodo.
-El selector permite indicar años o meses: al trabajar con meses, la TIR también
-se muestra como tasa efectiva anual equivalente y la TMAR ingresada como anual
-se convierte a su equivalente mensual. Si solo se conoce una TMAR por periodo,
-selecciona «Otra / no especificada» para ingresarla directamente.
+## Cómo se representan los flujos
 
-La entrada manual funciona sin una clave de IA. La función avanzada envía el
-texto y/o la imagen a Groq para proponer flujos; revisa esos valores antes de
-resolver. Para cálculos financieros previos que no aparecen como flujos
-(por ejemplo, determinar una cuota o impuestos), calcula ese importe e ingrésalo
-en el periodo correspondiente.
+Cada periodo contiene el flujo neto de ese periodo. La inversión inicial suele
+ser negativa y se registra en el periodo 0; los ingresos son positivos y los
+costos, negativos. Si hay un salvamento o valor de venta, se suma al flujo del
+último periodo, sin añadir un periodo extra.
+
+La tabla muestra los flujos que usará el cálculo y permite editar cualquier
+celda. Los asistentes pueden reemplazar o sumar flujos repetidos. El gradiente
+aritmético genera los flujos desde el periodo 1 con `A + (t - 1) × G`, donde `A`
+es el flujo inicial y `G` el cambio fijo por periodo.
+
+Las tasas se interpretan según la unidad de los periodos. Si se seleccionan
+meses, la aplicación muestra la TIR mensual y su equivalente anual; la TMAR
+ingresada como anual se convierte a su equivalente mensual. Para ingresar una
+tasa directamente por periodo, selecciona «Otra / no especificada». La TMAR es
+obligatoria para el análisis incremental.
 
 ## Requisitos
 
-- Python 3.11, 3.12 o 3.13.
-- Una clave de Groq solo si se utilizarán las funciones avanzadas.
-- Conexión a internet para consultar Groq. La entrada manual y los gráficos
-  dibujados en el navegador funcionan sin ese servicio.
+- Python 3.11, 3.12 o 3.13 para ejecutar localmente.
+- Una clave de Groq y conexión a internet únicamente para el análisis avanzado.
 
-## Instalación y ejecución
+La entrada manual y los gráficos funcionan sin configurar Groq. La clave se
+guarda en `GROQ_API_KEY`; `GROQ_MODEL` permite cambiar el modelo y, si se omite,
+se usa `qwen/qwen3.8-27b`.
 
-### Windows (PowerShell)
+## Instalación y ejecución local
 
-Instala Python 3.11, 3.12 o 3.13 desde <https://www.python.org/downloads/> y
-abre PowerShell en la carpeta del proyecto. Si aún no tienes el código, clona
-el repositorio y entra a su carpeta:
+Clona el repositorio y entra en su directorio:
 
 ```powershell
 git clone https://github.com/ChecoAgudo/tir_calculator.git
 cd tir_calculator
 ```
 
-Después crea el entorno virtual e instala las dependencias:
+### Windows (PowerShell)
+
+Instala Python 3.11, 3.12 o 3.13. En los comandos siguientes se usa Python
+3.13; si tienes otra versión, cambia `py -3.13` por `py -3.11` o `py -3.12`.
 
 ```powershell
 py -3.13 -m venv .venv
@@ -81,118 +94,91 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe app.py
 ```
 
-Si tienes Python 3.11 o 3.12 en lugar de 3.13, cambia `py -3.13` por
-`py -3.11` o `py -3.12`. No es necesario activar el entorno virtual: los
-comandos usan directamente su intérprete y así evitan problemas con la
-política de ejecución de PowerShell. Deja esa ventana abierta mientras uses
-la aplicación; para detenerla pulsa `Ctrl+C`.
+No es necesario activar el entorno virtual. Deja abierta la terminal mientras
+uses la aplicación y pulsa `Ctrl+C` para detenerla.
 
-### macOS / Linux
+### macOS y Linux
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-cp .env.example .env
+test -f .env || cp .env.example .env
 python app.py
 ```
 
-Abre <http://localhost:5000> para usar la aplicación. Para comprobar que está
-funcionando, abre <http://localhost:5000/api/salud>; debe responder
-`{"estado":"ok"}`. Si el puerto 5000 está ocupado, detén la otra aplicación
-que lo utiliza y vuelve a iniciar esta.
+Abre <http://localhost:5000>. La ruta <http://localhost:5000/api/salud> debe
+responder `{"estado":"ok"}`. Si el puerto 5000 está ocupado, detén el proceso
+que lo utiliza antes de iniciar la aplicación.
 
-Edita `.env` y añade tu clave real de Groq:
+Para habilitar el análisis avanzado, edita `.env` y añade tu clave:
 
 ```text
 GROQ_API_KEY=tu_clave_de_groq
 GROQ_MODEL=qwen/qwen3.8-27b
 ```
 
-No subas `.env` a GitHub. Si no configuras la clave, la resolución manual
-seguirá funcionando; la pestaña avanzada mostrará un error claro al intentar
-consultar Groq.
+No subas `.env` ni la clave a GitHub. Si la clave no está configurada, las
+funciones manuales siguen disponibles y el análisis avanzado informa que falta
+la configuración.
 
 ## Uso
 
-1. Selecciona TIR individual o comparación incremental. En modo incremental
-   aparecen dos alternativas; usa «Agregar alternativa» para añadir más.
-2. Usa el asistente de inversión para escribir el monto positivo; la aplicación
-   lo registra negativo en el periodo 0.
-3. Para un beneficio o costo repetido, especifica los periodos inicial y final
-   y el monto por periodo. Usa «Reemplazar» para llenar el rango o «Sumar» cuando
-   deseas combinarlo con un flujo ya ingresado.
-4. Si los flujos cambian en una cantidad fija, usa «Ingreso con gradiente aritmético»:
-   escribe el flujo del periodo 1 (`A`), el incremento o decremento por periodo (`G`)
-   y el último periodo (`N`). El asistente genera `A`, `A + G`, `A + 2G`…; úsalo
-   únicamente cuando el ejercicio incluya un gradiente.
-5. Si hay salvamento o venta, escribe su monto o el porcentaje indicado sobre la
-   inversión inicial en el asistente correspondiente. Completa solo una opción;
-   se suma al flujo del último periodo. No lo vuelvas a incluir en la tabla.
-6. Ingresa directamente en la tabla los flujos que varían entre periodos. Usa
-   «Agregar periodo» o «Quitar último periodo» para ajustar la duración. Todas
-   las alternativas mantienen el mismo número de periodos.
-7. Introduce la TMAR como porcentaje (por ejemplo, `13` para 13%). Es obligatoria
-   para el análisis incremental. Con periodos en meses se interpreta como tasa
-   anual y se convierte automáticamente a mensual.
-8. Pulsa «Resolver ejercicio» para consultar los pasos, el resultado y los
+1. Selecciona TIR individual o comparación incremental. Para comparar, agrega
+   al menos dos alternativas y una TMAR.
+2. Ingresa la inversión inicial con el asistente de inversión o directamente en
+   el periodo 0. El asistente recibe el monto positivo y lo registra como
+   egreso.
+3. Registra ingresos y costos en la tabla. Para un monto repetido, indica los
+   periodos inicial y final y elige si deseas reemplazar o sumar los valores.
+4. Si el flujo cambia en una cantidad fija por periodo, usa el asistente de
+   gradiente aritmético. Ingresa el flujo del periodo 1 (`A`), el cambio (`G`)
+   y el último periodo (`N`).
+5. Si existe un valor de salvamento o venta, ingresa su monto o el porcentaje
+   de la inversión inicial en el asistente correspondiente. Se suma al flujo
+   del último periodo; no lo vuelvas a ingresar en la tabla.
+6. Ajusta la duración con «Agregar periodo» o «Quitar último periodo». Las
+   alternativas del análisis incremental deben tener la misma cantidad de
+   periodos.
+7. Ingresa la TMAR como porcentaje (por ejemplo, `13` para 13 %) y selecciona
+   la unidad de los periodos.
+8. Pulsa «Resolver ejercicio» para ver los resultados, los pasos y los
    gráficos.
 
-Para usar «Funciones avanzadas», escribe el problema, adjunta una imagen legible
-o usa ambas entradas y pulsa «Analizar con Groq». Revisa los flujos que se
-copian a «Ingreso de datos», corrige cualquier lectura y luego pulsa
-«Resolver ejercicio». Groq no calcula la TIR. La pestaña «Guía de ayuda»
-explica con ejemplos cómo representar los flujos.
+Para usar «Funciones avanzadas», escribe el enunciado, adjunta una imagen
+legible o proporciona ambos y pulsa «Analizar con Groq». Revisa y corrige los
+flujos propuestos antes de resolver. Groq no calcula la TIR ni el VAN. Si el
+ejercicio requiere obtener primero un importe (por ejemplo, una cuota o un
+impuesto), calcula ese valor e ingrésalo como parte del flujo correspondiente.
 
-## Ejemplo
+## Ejemplos
 
-Para una inversión de 1000, un beneficio de 1000 en el periodo 1 y otro de 250
-en el periodo 2, aplica una inversión inicial de `1000` y registra los flujos
-restantes en la tabla. La solución es aproximadamente `20.71 %` por periodo.
-Si la TMAR es 10 %, el VAN a esa TMAR permite evaluar la conveniencia.
+Con los flujos `-1000, 1000, 250`, la TIR es aproximadamente `20.71 %` por
+periodo.
 
-Para una inversión de 35 000, un ingreso anual inicial de 7 800, incremento
-de 600 por año durante 5 años y salvamento de 6 000, el asistente produce los
-flujos `-35000, 7800, 8400, 9000, 9600, 16200`. El último flujo suma el ingreso
-del año 5 (`7800 + 4 × 600`) y el salvamento. Con una TMAR de 8 %, la TIR es
+Para una inversión de 35 000, un ingreso inicial de 7 800 que aumenta 600 por
+año durante cinco años y un salvamento de 6 000, los flujos son
+`-35000, 7800, 8400, 9000, 9600, 16200`. A una TMAR de 8 %, la TIR es
 aproximadamente `12.37 %` y el VAN es `$4,650.09`.
 
-## Identidad visual e iconos
+## Estructura del proyecto
 
-Los recursos visuales de la interfaz se guardan en `static/img/`:
+- `app.py`: aplicación Flask y rutas para la página, la resolución y el estado
+  del servicio.
+- `solver.py`: cálculos de VAN, TIR, análisis incremental y datos para los
+  gráficos.
+- `groq_service.py`: extracción de datos de texto o imágenes mediante Groq.
+- `templates/` y `static/`: interfaz, estilos, JavaScript e imágenes.
+- `api/index.py`: adaptador WSGI que utiliza el despliegue de Vercel.
+- `tests/`: pruebas automatizadas.
+- `requirements.txt`: dependencias de Python.
 
-- `favicon.svg`: icono que aparece en la pestaña del navegador. La referencia
-  está en el `<head>` de `templates/index.html`.
-- `tir-logo.svg`: logo horizontal de la barra superior. Puedes reemplazar el
-  archivo por tu propio diseño manteniendo ese nombre y la proporción horizontal.
-- `icons.svg`: colección de iconos pequeños en formato SVG. Cada icono es un
-  `<symbol>` con un identificador, por ejemplo `icon-home` o `icon-sun`.
-- `hero-cashflows.webp`: ilustración de la portada que explica los egresos e
-  ingresos por periodo. Puedes cambiar la imagen manteniendo el mismo nombre.
-
-Para agregar un icono de navegación, primero crea un `<symbol>` en
-`static/img/icons.svg` con `viewBox="0 0 24 24"` y trazo `currentColor`. Después,
-úsalo en el botón correspondiente de `templates/index.html`:
-
-```html
-<svg class="icon" aria-hidden="true">
-  <use href="{{ url_for('static', filename='img/icons.svg') }}#icon-home"></use>
-</svg>
-```
-
-Conserva el texto del botón para que la navegación siga siendo comprensible y
-accesible; `aria-hidden="true"` oculta solamente el dibujo decorativo a los
-lectores de pantalla. El menú de tema usa `icon-monitor`, `icon-sun` e
-`icon-moon`. Si cambias sus identificadores, actualiza también el mapeo de
-`aplicarTema` en `static/js/app.js`. Los botones que se crean dinámicamente
-desde JavaScript usan `svgIcono("identificador")` para mantener los mismos
-iconos y estilos.
-
-El icono de imagen vacío de «Funciones avanzadas» es un símbolo de `icons.svg`;
-al seleccionar un archivo válido se reemplaza por su vista previa. Para que el
-favicon nuevo aparezca después de cambiarlo, actualiza o recarga la página sin
-caché del navegador.
+Los recursos visuales están en `static/img/`: `favicon.svg`, `tir-logo.svg`,
+`icons.svg` y `hero-cashflows.webp`. Para añadir un icono, agrega un `<symbol>`
+con su identificador a `icons.svg` y referencia ese identificador en la
+interfaz. Si cambias los identificadores del tema, actualiza también el mapeo
+correspondiente en `static/js/app.js`.
 
 ## Pruebas
 
@@ -202,7 +188,7 @@ En Windows (PowerShell):
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-En macOS / Linux, con el entorno virtual activado:
+En macOS o Linux, con el entorno virtual activado:
 
 ```bash
 python -m unittest discover -s tests
@@ -210,72 +196,50 @@ python -m unittest discover -s tests
 
 ## Despliegue
 
-La entrada manual funciona sin variables de entorno. Para usar las funciones
-avanzadas configura `GROQ_API_KEY` y, opcionalmente, `GROQ_MODEL` en el entorno
-del despliegue. El archivo `.python-version` fija Python 3.12 para los
-despliegues; la versión de NumPy de `requirements.txt` también permite instalar
-el proyecto con Python 3.13 en desarrollo local.
+El repositorio incluye configuración para desplegar en **Render** y **Vercel**.
+Esto documenta las plataformas compatibles, pero no confirma por sí solo que
+haya un despliegue activo ni indica su URL pública. Consulta el panel de la
+plataforma para identificar el servicio y el dominio actualmente publicados.
 
-### Render — opción recomendada para un despliegue gratuito
+La configuración del proyecto fija Python 3.12 mediante `.python-version`.
+Configura `GROQ_API_KEY` como variable de entorno en la plataforma si necesitas
+las funciones avanzadas; `GROQ_MODEL` es opcional. No guardes estas claves en
+los archivos del repositorio.
 
-El repositorio incluye `render.yaml` con el plan gratuito, el comando de
-instalación y el comando de inicio.
+### Render
 
-1. Sube el proyecto a un repositorio de GitHub. Comprueba que `render.yaml`,
-   `.python-version` y `requirements.txt` estén en la raíz.
-2. Crea una cuenta en Render y conecta GitHub.
-3. En el Dashboard selecciona **New → Blueprint** y elige este repositorio y
-   la rama que quieras desplegar.
-4. Render leerá `render.yaml`. Revisa que el servicio `tir-calculadora` muestre
-   el plan **Free** y confirma la aplicación del Blueprint.
-5. Espera a que el despliegue termine y abre la URL `.onrender.com` que Render
-   muestra para el servicio.
-6. Comprueba la página principal y visita `/api/salud`; debe responder
+`render.yaml` define un servicio web llamado `tir-calculadora`, con el comando
+de instalación `pip install -r requirements.txt` y el inicio
+`gunicorn app:app`.
+
+1. Sube el repositorio a GitHub.
+2. En Render, crea un **Blueprint** y conecta el repositorio.
+3. Revisa la configuración detectada desde `render.yaml` y aplica el Blueprint.
+4. Al finalizar el despliegue, abre la URL `.onrender.com` que muestra Render.
+5. Comprueba la página principal y `/api/salud`; esta última debe responder
    `{"estado":"ok"}`.
 
-Si el nombre `tir-calculadora` ya está ocupado en Render, cambia `name` en
-`render.yaml`, sube el cambio y vuelve a aplicar el Blueprint. También puedes
-crear un **Web Service** manualmente usando:
-
-- Root Directory: `.`
-- Build Command: `pip install -r requirements.txt`
-- Start Command: `gunicorn app:app`
-- Instance Type: **Free**
-
-Los servicios gratuitos de Render se duermen después de 15 minutos sin tráfico
-y el siguiente acceso puede tardar alrededor de un minuto en iniciar. El sistema
-de archivos del servicio no es persistente; esta aplicación no guarda ejercicios
-ni necesita una base de datos. El plan gratuito tiene límites de uso que Render
-puede actualizar.
+También se puede crear un Web Service manualmente con el directorio raíz del
+repositorio, el comando de compilación `pip install -r requirements.txt` y el
+comando de inicio `gunicorn app:app`. Los servicios gratuitos de Render pueden
+suspenderse cuando están inactivos y tardar en responder al siguiente acceso.
 
 ### Vercel
 
-El proyecto ya incluye `vercel.json`, `api/index.py` y `.python-version`. La
-configuración enruta la aplicación Flask a una función Python y sirve los
-archivos de `static/`.
+`vercel.json` enruta la aplicación Flask a `api/index.py` y configura los
+archivos de `static/`. El adaptador importa la aplicación Flask definida en
+`app.py`.
 
-1. Sube el proyecto a GitHub, incluyendo `vercel.json`, `api/index.py`,
-   `templates/`, `static/`, `requirements.txt` y `.python-version`.
-2. Inicia sesión en Vercel y selecciona **Add New → Project**.
-3. Importa el repositorio de GitHub y confirma que **Root Directory** sea la
-   raíz del repositorio.
-4. Deja que Vercel use `vercel.json`; no establezcas un Output Directory ni
-   reemplaces la configuración de builds/rutas del proyecto.
-5. Si Vercel solicita un framework, selecciona **Other** para mantener los
-   builds y las rutas de `vercel.json`. Agrega `GROQ_API_KEY` y `GROQ_MODEL` en
-   **Settings → Environment Variables**. Mantén la clave como secreto; no la
-   incluyas en Git.
-6. Pulsa **Deploy**. Cuando termine, abre la URL que Vercel asigna y prueba
-   también `/api/salud`.
+1. Importa el repositorio en Vercel y mantén la raíz del proyecto como
+   **Root Directory**.
+2. Conserva la configuración de builds y rutas de `vercel.json`; no establezcas
+   un directorio de salida personalizado.
+3. Si Vercel solicita un framework, selecciona **Other**.
+4. Configura las variables de entorno necesarias, incluida `GROQ_API_KEY` si
+   usarás las funciones avanzadas.
+5. Despliega y comprueba la página principal y `/api/salud`.
 
-Cada `push` a la rama conectada genera un nuevo despliegue. También puedes
-importar el repositorio desde la CLI de Vercel. Si la página carga sin estilos,
-revisa los logs y confirma que el directorio raíz y el `vercel.json` incluidos
-en el despliegue son los de este proyecto.
-
-El plan Hobby de Vercel aparece actualmente como $0/mes en su [página de
-precios](https://vercel.com/pricing); revisa allí las condiciones y límites
-vigentes. Vercel ejecuta Flask como una función serverless, mientras que Render
-mantiene un servicio web que puede dormir cuando está inactivo. Para este
-proyecto, Render suele ser el camino más directo porque el repositorio ya
-contiene un Blueprint gratuito configurado.
+Los nuevos cambios de la rama conectada se despliegan mediante la integración
+de Vercel con GitHub. Si la página no carga sus estilos, revisa los registros
+del despliegue y confirma que se estén usando `vercel.json` y la raíz correcta
+del repositorio.
