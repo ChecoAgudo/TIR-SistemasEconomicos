@@ -4,6 +4,10 @@ Aplicación web para resolver ejercicios de ingeniería económica. Permite
 ingresar flujos de caja manualmente o extraerlos de un enunciado con ayuda de
 Groq. Groq organiza los datos; los cálculos de VAN y TIR se realizan en Python.
 
+## Enlace del deployado
+
+<https://sistemas-economicos-tir.vercel.app/>
+
 ## Estructura del proyecto
 
 ```text
